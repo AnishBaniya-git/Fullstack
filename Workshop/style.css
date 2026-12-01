@@ -1,0 +1,295 @@
+:root {
+  --purple:     #7D2AE8;
+  --purple-dk:  #5B1CB5;
+  --teal:       #00C4CC;
+  --yellow:     #FFC93C;
+  --ink:        #1B1B2F;
+  --muted:      #55556B;
+  --page:       #FFFFFF;
+  --soft:       #F6F1FF;
+  --line:       #DDD3F0;
+
+  --font: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius: 0;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--page);
+}
+
+img, video, audio { max-width: 100%; display: block; }
+
+h1, h2, h3 {
+  font-family: var(--font);
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+h1 { font-size: 3rem; }
+h2 { font-size: 1.6rem; }
+h3 { font-size: 1.15rem; }
+p  { margin: 0 0 1em; }
+
+a { color: var(--purple); text-underline-offset: 3px; }
+
+.site-header {
+  background: var(--purple);
+  padding: 0 2rem;
+}
+
+nav {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.logo {
+  color: var(--page);
+  font-size: 1.4rem;
+  font-weight: 800;
+  text-decoration: none;
+  padding: 1rem 0;
+}
+.logo span {
+  font-weight: 600;
+}
+
+.nav-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
+}
+.nav-links a {
+  display: inline-block;
+  color: var(--page);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--radius);
+}
+.nav-links a:hover { background: var(--purple-dk); }
+
+/* ---------- Main layout (Grid: sidebar on the left) ---------- */
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  gap: 3rem;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3rem 2rem;
+}
+aside   { grid-column: 1; grid-row: 1; }
+.content { grid-column: 2; grid-row: 1; }
+
+/* ---------- Hero (Flexbox) ---------- */
+
+.hero {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2rem;
+  background: var(--soft);
+  border-radius: var(--radius);
+  padding: 2rem;
+}
+.hero-text { flex: 1; min-width: 0; }
+.hero video {
+  flex: 2.2;
+  min-width: 0;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  background: var(--ink);
+}
+.hero-text p { color: var(--muted); }
+.eyebrow {
+  color: var(--purple);
+  font-weight: 700;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.button {
+  display: inline-block;
+  background: var(--purple);
+  color: var(--page);
+  font-weight: 700;
+  text-decoration: none;
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--purple);
+}
+.button:hover { background: var(--purple-dk); border-color: var(--purple-dk); }
+.button-outline { background: transparent; color: var(--purple); }
+.button-outline:hover { background: var(--purple); color: var(--page); }
+
+/* ---------- Section headings ---------- */
+
+.courses-section { margin-top: 4rem; }
+
+.courses-section h2 {
+  border-left: 6px solid var(--teal);
+  padding-left: 0.8rem;
+  margin-bottom: 1.5rem;
+}
+
+/* ---------- Courses (Grid with spanning) ---------- */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.feature { grid-column: span 2; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.feature .card-img { height: 260px; }
+
+.card-body {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 1.2rem 1.3rem 1.4rem;
+}
+.card-body p { color: var(--muted); font-size: 0.95rem; }
+.card-meta {
+  color: var(--purple);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+.card-meta span {
+  display: inline-block;
+  background: var(--soft);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 0.05rem 0.5rem;
+  margin-right: 0.5rem;
+}
+.card-link {
+  margin-top: auto;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------- Sidebar ---------- */
+
+aside {
+  background: var(--soft);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  align-self: start;
+  position: sticky;
+  top: 1.5rem;
+}
+aside h2 { font-size: 1.25rem; }
+aside p { color: var(--muted); font-size: 0.95rem; }
+aside figure { margin: 0 0 1rem; }
+aside figcaption {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+aside audio { width: 100%; margin-bottom: 1rem; }
+
+.meta-list { margin: 0; font-size: 0.92rem; }
+.meta-list dt {
+  font-weight: 800;
+  color: var(--purple);
+  margin-top: 0.9rem;
+}
+.meta-list dd { margin: 0.1rem 0 0; color: var(--muted); }
+
+/* ---------- Footer (Grid) ---------- */
+
+footer {
+  background: var(--ink);
+  color: var(--page);
+  padding: 2.5rem 2rem 2rem;
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 2rem;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.footer-title {
+  color: var(--yellow);
+  font-weight: 800;
+  margin-bottom: 0.4rem;
+}
+footer p { margin: 0 0 0.3rem; font-size: 0.95rem; }
+footer a { color: var(--page); }
+footer a:hover { color: var(--teal); }
+footer small {
+  display: block;
+  max-width: 1180px;
+  margin: 2rem auto 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--muted);
+  color: #C9C9D9;
+}
+
+/* ---------- Tablet ---------- */
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+  aside, .content { grid-column: auto; grid-row: auto; }
+  aside { position: static; }
+
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .feature { grid-column: span 2; }
+
+  .hero { flex-direction: column; align-items: stretch; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  h1 { font-size: 2.4rem; }
+}
+
+/* ---------- Mobile ---------- */
+
+@media (max-width: 520px) {
+  .site-header { padding: 0 1rem; }
+  nav { flex-direction: column; align-items: flex-start; }
+  .nav-links { justify-content: flex-start; padding-bottom: 0.75rem; }
+
+  main { padding: 1.25rem 1rem; }
+  .gallery { grid-template-columns: 1fr; }
+  .feature { grid-column: span 1; }
+  .hero { padding: 1.25rem; }
+  .footer-grid { grid-template-columns: 1fr; }
+
+  h1 { font-size: 1.9rem; }
+  footer { padding: 2rem 1rem 1.5rem; }
+}

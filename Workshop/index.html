@@ -1,11 +1,148 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title></title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canva Study Hub</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <header class="site-header">
+    <nav>
+      <a href="#" class="logo">Canva Study Hub</a>
+      <ul class="nav-links">
+        <li><a href="#about">Projects</a></li>
+        <li><a href="#courses">Courses</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <div class="content">
+
+      <section class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Free Canva lessons for students</p>
+          <h1>Learn to design with Canva</h1>
+          <p>Short, step-by-step lessons that take you from your first blank page to finished posters, slides and social posts.</p>
+          <div class="hero-buttons">
+            <a href="#courses" class="button">Start learning</a>
+            <a href="#about" class="button button-outline">Practice projects</a>
+          </div>
+        </div>
+        <video controls poster="Assets/moon.png">
+          <source src="Assets/video.mp4" type="video/mp4">
+        </video>
+      </section>
+
+      <section class="courses-section" id="courses">
+        <h2>Courses</h2>
+
+        <div class="gallery">
+
+          <article class="card feature">
+            <img src="Assets/1.png" alt="Canva editor with a side panel">
+            <div class="card-body">
+              <p class="card-meta"><span>01</span>Canva Basics</p>
+              <h3>Start here</h3>
+              <p>Learn the editor, the side panel, templates, text and the drag-and-drop tools. Finish with your first complete design.</p>
+              <a href="https://www.canva.com/designschool/" class="card-link">Start course</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="Assets/2.png" alt="Porsche Poster">
+            <div class="card-body">
+              <p class="card-meta"><span>02</span>Posters</p>
+              <h3>Posters and flyers</h3>
+              <p>Layout, colour and font pairing for eye-catching event posters.</p>
+              <a href="https://www.canva.com/posters/templates/" class="card-link">Start course</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="Assets/3.png" alt="Presentation slide">
+            <div class="card-body">
+              <p class="card-meta"><span>03</span>Slides</p>
+              <h3>Presentations</h3>
+              <p>Build clear class presentations with animations and speaker notes.</p>
+              <a href="https://www.canva.com/presentations/" class="card-link">Start course</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="Assets/4.png" alt="Story design">
+            <div class="card-body">
+              <p class="card-meta"><span>04</span>Social</p>
+              <h3>Social media posts</h3>
+              <p>Design posts and stories in the right sizes for each platform.</p>
+              <a href="https://www.canva.com/social-media/" class="card-link">Start course</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <img src="Assets/5.png" alt="Logo Example">
+            <div class="card-body">
+              <p class="card-meta"><span>05</span>Branding</p>
+              <h3>Logos and brand kits</h3>
+              <p>Create a logo and save your colours and fonts in a brand kit.</p>
+              <a href="https://www.canva.com/logos/" class="card-link">Start course</a>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+
+
+    </div>
+
+    <aside id="about">
+      <h2>Practice projects</h2>
+      <p>Try these projects once you finish the basic courses.</p>
+
+      <figure>
+        <img src="Assets/poster.png" alt="Sample poster">
+        <figcaption>Example result: a finished poster from Project 1.</figcaption>
+      </figure>
+
+      <audio controls>
+        <source src="Assets/audio.mp3" type="audio/mpeg">
+      </audio>
+
+      <dl class="meta-list">
+        <dt>Project 1</dt>
+        <dd>Event poster: design a poster for a college event using a free template.</dd>
+        <dt>Project 2</dt>
+        <dd>Class presentation: build a five-slide deck on a topic you like.</dd>
+        <dt>Project 3</dt>
+        <dd>Social media kit: make a profile picture, a post and a story that match.</dd>
+      </dl>
+    </aside>
+
+  </main>
+
+  <footer id="contact">
+    <div class="footer-grid">
+      <div>
+        <p class="footer-title">Canva Study Hub</p>
+        <p>A student learning resource for Canva design.</p>
+      </div>
+      <div>
+        <p class="footer-title">Contact</p>
+        <p>Herald College Kathmandu</p>
+        <p class="footer-mail"><a href="mailto:Anish_Baniya.com">Anish_Baniya.com</a></p>
+      </div>
+      <div>
+        <p class="footer-title">Jump to</p>
+        <p><a href="#courses">Courses</a></p>
+        <p><a href="#about">Practice projects</a></p>
+      </div>
+    </div>
+    <small>5CS045 Full Stack Web Development</small>
+  </footer>
 
 </body>
 </html>
