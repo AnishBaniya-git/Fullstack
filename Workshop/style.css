@@ -293,3 +293,20 @@ footer small {
   h1 { font-size: 1.9rem; }
   footer { padding: 2rem 1rem 1.5rem; }
 }
+/* ---------- Week 2: array function sections ---------- */
+
+.beginner-section { margin-top: 4rem; }
+.beginner-section h2,
+.glance-section h2 {
+  border-left: 6px solid var(--teal);
+  padding-left: 0.8rem;
+  margin-bottom: 1.5rem;
+}
+.glance-section {
+  margin-top: 4rem;
+  background: var(--soft);
+  padding: 1.5rem 2rem;
+}
+.glance-list { margin: 0 0 1rem; padding-left: 1.2rem; }
+.glance-list li { margin-bottom: 0.3rem; }
+.total-study { font-weight: 800; color: var(--purple); margin: 0; }
