@@ -310,3 +310,49 @@ footer small {
 .glance-list { margin: 0 0 1rem; padding-left: 1.2rem; }
 .glance-list li { margin-bottom: 0.3rem; }
 .total-study { font-weight: 800; color: var(--purple); margin: 0; }
+
+/* ---------- Week 4: database, forms, search, pagination ---------- */
+
+.card img { width: 100%; height: 200px; object-fit: cover; }
+.feature img { height: 260px; }
+.no-records { grid-column: 1 / -1; color: var(--muted); }
+
+.card-actions { display: flex; gap: 1rem; margin-top: 0.75rem; font-size: 0.9rem; }
+
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.search-form input,
+.search-form select { padding: 0.6rem 0.8rem; border: 2px solid var(--line); font: inherit; }
+.search-form input { flex: 1; min-width: 180px; }
+.search-form .button { cursor: pointer; font: inherit; font-weight: 700; }
+
+.pagination { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 2rem; }
+.pagination a {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid var(--line);
+  text-decoration: none;
+  font-weight: 700;
+}
+.pagination a:hover,
+.pagination a.current { background: var(--purple); border-color: var(--purple); color: var(--page); }
+
+main.single { display: block; }
+main.single .content { max-width: 640px; }
+
+.course-form { display: flex; flex-direction: column; gap: 0.4rem; }
+.course-form label { font-weight: 700; margin-top: 0.8rem; }
+.course-form input,
+.course-form select,
+.course-form textarea { padding: 0.6rem 0.8rem; border: 2px solid var(--line); font: inherit; }
+.course-form .button { margin-top: 1.2rem; cursor: pointer; font: inherit; font-weight: 700; align-self: flex-start; }
+
+.errors { color: #B00020; background: #FDECEF; border: 2px solid #B00020; padding: 0.8rem 1.2rem 0.8rem 2rem; }
+p.errors { padding-left: 1.2rem; }
+.button-danger { background: #B00020; border-color: #B00020; cursor: pointer; font: inherit; font-weight: 700; }
+.button-danger:hover { background: #800018; border-color: #800018; }

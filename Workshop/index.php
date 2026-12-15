@@ -1,78 +1,68 @@
 <?php
-require_once 'functions.php';
+require __DIR__ . '/connect.php';
+require __DIR__ . '/functions.php';
 
-$featuredCourses = [
-  [
-    "number" => "01",
-    "title" => "Start here",
-    "description" => "Learn the editor, the side panel, templates, text and the drag-and-drop tools. Finish with your first complete design.",
-    "image" => "Assets/1.png",
-    "alt" => "Canva editor with a side panel",
-    "link" => "https://www.canva.com/designschool/",
-    "category" => ["Name" => "Canva Basics", "Level" => "Beginner", "Length" => 3]
-  ],
-  [
-    "number" => "02",
-    "title" => "Posters and flyers",
-    "description" => "Layout, colour and font pairing for eye-catching event posters.",
-    "image" => "Assets/2.png",
-    "alt" => "Porsche Poster",
-    "link" => "https://www.canva.com/posters/templates/",
-    "category" => ["Name" => "Posters", "Level" => "Beginner", "Length" => 2]
-  ],
-  [
-    "number" => "03",
-    "title" => "Presentations",
-    "description" => "Build clear class presentations with animations and speaker notes.",
-    "image" => "Assets/3.png",
-    "alt" => "Presentation slide",
-    "link" => "https://www.canva.com/presentations/",
-    "category" => ["Name" => "Slides", "Level" => "Intermediate", "Length" => 3]
-  ],
-  [
-    "number" => "04",
-    "title" => "Social media posts",
-    "description" => "Design posts and stories in the right sizes for each platform.",
-    "image" => "Assets/4.png",
-    "alt" => "Story design",
-    "link" => "https://www.canva.com/social-media/",
-    "category" => ["Name" => "Social", "Level" => "Beginner", "Length" => 1]
-  ],
-  [
-    "number" => "05",
-    "title" => "Logos and brand kits",
-    "description" => "Create a logo and save your colours and fonts in a brand kit.",
-    "image" => "Assets/5.png",
-    "alt" => "Logo Example",
-    "link" => "https://www.canva.com/logos/",
-    "category" => ["Name" => "Branding", "Level" => "Intermediate", "Length" => 2]
-  ]
-];
+$search = trim($_GET['q'] ?? '');
+$categoryId = filter_var($_GET['category'] ?? '', FILTER_VALIDATE_INT);
+$levelId = filter_var($_GET['level'] ?? '', FILTER_VALIDATE_INT);
+$page = max(1, (int) ($_GET['page'] ?? 1));
+$perPage = 6;
 
-$beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
-$courseSummaries = getCourseSummaries($featuredCourses);
-$totalWeeks = getTotalWeeks($featuredCourses);
+$where = [];
+$params = [];
+if ($search !== '') {
+  $where[] = 'c.Title LIKE :search';
+  $params['search'] = '%' . $search . '%';
+}
+if ($categoryId !== false && $categoryId > 0) {
+  $where[] = 'c.CategoryID = :category';
+  $params['category'] = $categoryId;
+}
+if ($levelId !== false && $levelId > 0) {
+  $where[] = 'c.LevelID = :level';
+  $params['level'] = $levelId;
+}
+// $where holds only fixed SQL text; every user value is bound below.
+$whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+$fromSql = ' FROM courses c
+             INNER JOIN categories g ON c.CategoryID = g.CategoryID
+             INNER JOIN levels l ON c.LevelID = l.LevelID';
+
+// Count with the SAME FROM, JOIN and WHERE.
+$count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
+$count->execute($params);
+$totalRecords = (int) $count->fetchColumn();
+$totalPages = max(1, (int) ceil($totalRecords / $perPage));
+
+// Fix an out-of-range page before working out the offset.
+$page = min($page, $totalPages);
+$offset = ($page - 1) * $perPage;
+
+$sql = 'SELECT c.CourseID, c.CourseNumber, c.Title, c.Description, c.Image, c.Alt, c.Link,
+               c.LengthWeeks, c.ThumbnailFile, g.CategoryName, l.LevelName'
+     . $fromSql . $whereSql
+     . ' ORDER BY c.CourseID'
+     . ' LIMIT :limit OFFSET :offset';
+$stmt = $pdo->prepare($sql);
+foreach ($params as $key => $value) {
+  $stmt->bindValue(':' . $key, $value);
+}
+$stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
+$courses = $stmt->fetchAll();
+
+// Filter dropdowns
+$categories = $pdo->query('SELECT CategoryID, CategoryName FROM categories ORDER BY CategoryName')->fetchAll();
+$levels = $pdo->query('SELECT LevelID, LevelName FROM levels ORDER BY LevelID')->fetchAll();
+
+// "Course at a glance" (all courses, not just this page)
+$glance = $pdo->query('SELECT Title, LengthWeeks FROM courses ORDER BY CourseID')->fetchAll();
+$totalWeeks = array_sum(array_column($glance, 'LengthWeeks'));
+
+$pageTitle = 'Canva Study Hub';
+require __DIR__ . '/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Canva Study Hub</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-
-  <header class="site-header">
-    <nav>
-      <a href="#" class="logo">Canva Study Hub</a>
-      <ul class="nav-links">
-        <li><a href="#about">Projects</a></li>
-        <li><a href="#courses">Courses</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-  </header>
 
   <main>
     <div class="content">
@@ -95,54 +85,82 @@ $totalWeeks = getTotalWeeks($featuredCourses);
       <section class="courses-section" id="courses">
         <h2>Courses</h2>
 
-        <div class="gallery">
+        <form method="get" action="index.php#courses" class="search-form">
+          <input type="search" name="q" placeholder="Search courses" value="<?= e($search) ?>">
+          <select name="category">
+            <option value="">All categories</option>
+            <?php foreach ($categories as $c): ?>
+              <option value="<?= (int) $c['CategoryID'] ?>"
+                <?= (int) $c['CategoryID'] === $categoryId ? 'selected' : '' ?>>
+                <?= e($c['CategoryName']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <select name="level">
+            <option value="">All levels</option>
+            <?php foreach ($levels as $l): ?>
+              <option value="<?= (int) $l['LevelID'] ?>"
+                <?= (int) $l['LevelID'] === $levelId ? 'selected' : '' ?>>
+                <?= e($l['LevelName']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <button type="submit" class="button">Search</button>
+          <a href="index.php#courses">Reset</a>
+        </form>
 
-<?php foreach ($featuredCourses as $index => $course): ?>
-          <article class="card<?= $index === 0 && true ? ' feature' : '' ?>">
-            <img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
+        <div class="gallery">
+<?php if (!$courses): ?>
+          <p class="no-records">No records found.</p>
+<?php endif; ?>
+<?php foreach ($courses as $i => $row): ?>
+          <article class="card<?= $page === 1 && $i === 0 ? ' feature' : '' ?>">
+            <img src="<?= e(courseImage($row)) ?>" alt="<?= e($row['Alt']) ?>">
             <div class="card-body">
-              <p class="card-meta"><span><?= htmlspecialchars($course["number"]) ?></span><?= htmlspecialchars($course["category"]["Name"]) ?> &middot; <?= htmlspecialchars($course["category"]["Level"]) ?> &middot; <?= formatDuration($course["category"]["Length"]) ?></p>
-              <h3><?= htmlspecialchars($course["title"]) ?></h3>
-              <p><?= htmlspecialchars($course["description"]) ?></p>
-              <a href="<?= htmlspecialchars($course["link"]) ?>" class="card-link">Start course</a>
+              <p class="card-meta"><span><?= e($row['CourseNumber']) ?></span><?= e($row['CategoryName']) ?> &middot; <?= e($row['LevelName']) ?> &middot; <?= e(formatDuration($row['LengthWeeks'])) ?></p>
+              <h3><?= e($row['Title']) ?></h3>
+              <p><?= e($row['Description']) ?></p>
+              <a href="<?= e($row['Link']) ?>" class="card-link">Start course</a>
+              <div class="card-actions">
+                <a href="edit.php?id=<?= (int) $row['CourseID'] ?>">Edit</a>
+                <a href="delete.php?id=<?= (int) $row['CourseID'] ?>">Delete</a>
+              </div>
             </div>
           </article>
 <?php endforeach; ?>
-
         </div>
-      </section>
 
-      <section class="beginner-section" id="beginner">
-        <h2>Beginner Courses</h2>
-
-        <div class="gallery">
-
-<?php foreach ($beginnerCourses as $index => $course): ?>
-          <article class="card<?= $index === 0 && false ? ' feature' : '' ?>">
-            <img src="<?= htmlspecialchars($course["image"]) ?>" alt="<?= htmlspecialchars($course["alt"]) ?>">
-            <div class="card-body">
-              <p class="card-meta"><span><?= htmlspecialchars($course["number"]) ?></span><?= htmlspecialchars($course["category"]["Name"]) ?> &middot; <?= htmlspecialchars($course["category"]["Level"]) ?> &middot; <?= formatDuration($course["category"]["Length"]) ?></p>
-              <h3><?= htmlspecialchars($course["title"]) ?></h3>
-              <p><?= htmlspecialchars($course["description"]) ?></p>
-              <a href="<?= htmlspecialchars($course["link"]) ?>" class="card-link">Start course</a>
-            </div>
-          </article>
-<?php endforeach; ?>
-
-        </div>
+        <nav class="pagination" aria-label="Pages">
+<?php
+// Keep the search and filter values in every page link.
+for ($i = 1; $i <= $totalPages; $i++) {
+  $linkParams = ['page' => $i];
+  if ($search !== '') {
+    $linkParams['q'] = $search;
+  }
+  if ($categoryId !== false && $categoryId > 0) {
+    $linkParams['category'] = $categoryId;
+  }
+  if ($levelId !== false && $levelId > 0) {
+    $linkParams['level'] = $levelId;
+  }
+  $url = 'index.php?' . http_build_query($linkParams) . '#courses';
+  $cls = $i === $page ? ' class="current" aria-current="page"' : '';
+  echo '<a href="' . e($url) . '"' . $cls . '>' . $i . '</a> ';
+}
+?>
+        </nav>
       </section>
 
       <section class="glance-section" id="glance">
         <h2>Course at a glance</h2>
         <ul class="glance-list">
-          <?php foreach ($courseSummaries as $summary): ?>
-          <li><?= htmlspecialchars($summary) ?></li>
+          <?php foreach ($glance as $g): ?>
+          <li><?= e($g['Title']) ?> (<?= e(formatDuration($g['LengthWeeks'])) ?>)</li>
           <?php endforeach; ?>
         </ul>
-        <p class="total-study">Total study time: <?= formatDuration($totalWeeks) ?></p>
+        <p class="total-study">Total study time: <?= e(formatDuration($totalWeeks)) ?></p>
       </section>
-
-
 
     </div>
 
@@ -171,25 +189,4 @@ $totalWeeks = getTotalWeeks($featuredCourses);
 
   </main>
 
-  <footer id="contact">
-    <div class="footer-grid">
-      <div>
-        <p class="footer-title">Canva Study Hub</p>
-        <p>A student learning resource for Canva design.</p>
-      </div>
-      <div>
-        <p class="footer-title">Contact</p>
-        <p>Herald College Kathmandu</p>
-        <p class="footer-mail"><a href="mailto:Anish_Baniya.com">Anish_Baniya.com</a></p>
-      </div>
-      <div>
-        <p class="footer-title">Jump to</p>
-        <p><a href="#courses">Courses</a></p>
-        <p><a href="#about">Practice projects</a></p>
-      </div>
-    </div>
-    <small>5CS045 Full Stack Web Development</small>
-  </footer>
-
-</body>
-</html>
+<?php require __DIR__ . '/footer.php'; ?>
